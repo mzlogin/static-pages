@@ -619,7 +619,7 @@
                 row2Visible: false,
                 resultVisible: false,
                 carryVisible: false,
-                highlightCells: ['row1_h', 'row1_t', 'row1_o'],
+                highlightCells: carry2_final > 0 ? ['row1_h', 'row1_t', 'row1_o'] : ['row1_t', 'row1_o'],
             });
 
             const val3 = a2 * b1;
@@ -706,7 +706,7 @@
                 row2Visible: true,
                 resultVisible: true,
                 carryVisible: false,
-                highlightCells: ['res_th', 'res_h', 'res_t', 'res_o'],
+                highlightCells: sum_th > 0 ? ['res_th', 'res_h', 'res_t', 'res_o'] : ['res_h', 'res_t', 'res_o'],
             });
 
             return steps;
