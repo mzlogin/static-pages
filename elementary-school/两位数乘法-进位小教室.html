@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🧮 两位数乘法 · 进位小教室</title>
+    <style>
+        /* ===== 全局重置 & 字体 ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', cursive, sans-serif;
+            background: linear-gradient(145deg, #f9f3e6 0%, #ffe9d6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ===== 主卡片 ===== */
+        .container {
+            max-width: 760px;
+            width: 100%;
+            background: #fffcf7;
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 8px 16px rgba(0, 0, 0, 0.06);
+            padding: 30px 30px 40px;
+            transition: all 0.2s;
+            border: 3px solid #fad6b3;
+        }
+
+        /* ===== 标题 ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #b45f2b;
+            text-shadow: 2px 2px 0 #fce3c7;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .header .emoji-big {
+            font-size: 34px;
+        }
+
+        /* ===== 输入区 ===== */
+        .input-area {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 16px;
+            background: #fef6ed;
+            border-radius: 50px;
+            padding: 14px 24px;
+            margin-bottom: 24px;
+            border: 2px dashed #eac9b0;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 22px;
+            font-weight: bold;
+            color: #8b5a3a;
+        }
+
+        .input-group input {
+            width: 64px;
+            height: 56px;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            border: 3px solid #dbb594;
+            border-radius: 18px;
+            background: white;
+            color: #4d2e1a;
+            outline: none;
+            font-family: inherit;
+            transition: 0.2s;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .input-group input:focus {
+            border-color: #b87c4b;
+            box-shadow: 0 0 0 4px #f6dcc8;
+        }
+
+        .input-group input:disabled {
+            background: #f5ede6;
+            color: #7a5f48;
+        }
+
+        .btn {
+            background: #f5dcc8;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 24px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #5d3a22;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+            box-shadow: 0 4px 0 #c9a888;
+            border: 2px solid #eac9b0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #c9a888;
+            background: #fae4d2;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #c9a888;
+        }
+
+        .btn-primary {
+            background: #f7c9a0;
+            border-color: #dcb088;
+            box-shadow: 0 4px 0 #b88a64;
+            color: #4d2e1a;
+        }
+
+        .btn-primary:hover {
+            background: #fcd5b0;
+        }
+
+        .btn-green {
+            background: #b5d6b5;
+            border-color: #92b892;
+            box-shadow: 0 4px 0 #6f946f;
+            color: #2d4a2d;
+        }
+
+        .btn-green:hover {
+            background: #c5e3c5;
+        }
+
+        /* ===== 竖式显示区 ===== */
+        .calc-display {
+            background: #fcf6ef;
+            border-radius: 40px;
+            padding: 30px 20px 20px;
+            margin-bottom: 16px;
+            border: 3px solid #f0ddcc;
+            position: relative;
+            min-height: 320px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ===== 竖式网格 ===== */
+        .vertical-grid {
+            display: grid;
+            grid-template-columns: 70px 70px 70px 70px;
+            /* 千 百 十 个 */
+            gap: 4px 2px;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            font-weight: bold;
+            color: #3d281a;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        /* 每个单元格 */
+        .cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 62px;
+            border-radius: 16px;
+            background: rgba(255, 248, 240, 0.6);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 32px;
+            position: relative;
+        }
+
+        /* 空单元格 */
+        .cell.empty {
+            background: transparent !important;
+            color: transparent !important;
+            box-shadow: none !important;
+        }
+
+        /* 横线行 */
+        .cell.line {
+            background: transparent !important;
+            height: 12px;
+            padding: 0;
+            border-bottom: 4px solid #b38b6e;
+            border-radius: 0;
+            grid-column: 1 / -1;
+            margin: 2px 0;
+            width: 100%;
+        }
+
+        .cell.line-light {
+            border-bottom: 3px dashed #d4b8a0;
+            height: 8px;
+        }
+
+        /* 乘号 */
+        .cell.operator {
+            background: transparent !important;
+            font-size: 34px;
+            color: #7a5a40;
+            justify-content: flex-end;
+            padding-right: 12px;
+        }
+
+        /* ===== 进位特殊样式 ===== */
+        .cell.carry {
+            background: #ffe0cc !important;
+            color: #c0392b !important;
+            font-size: 28px;
+            border-radius: 30px;
+            border: 3px solid #e88a6a;
+            box-shadow: 0 4px 0 #b56a4a;
+            transform: scale(0.95);
+            height: 50px;
+            margin-top: -6px;
+        }
+
+        .cell.carry.show-carry {
+            animation: popCarry 0.5s ease;
+        }
+
+        @keyframes popCarry {
+            0% {
+                transform: scale(0.5) translateY(-20px);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.15) translateY(4px);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0.95) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* ===== 高亮 ===== */
+        .cell.highlight {
+            background: #fce8a0 !important;
+            border: 4px solid #f5b342;
+            box-shadow: 0 0 0 4px #fce8a0, 0 6px 0 #c58f3a;
+            transform: scale(1.02);
+            z-index: 2;
+            color: #3d281a;
+        }
+
+        .cell.highlight-glow {
+            animation: glowPulse 0.8s ease-in-out 2;
+            background: #fce8a0 !important;
+            border-color: #f5b342;
+        }
+
+        @keyframes glowPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 4px #fce8a0, 0 6px 0 #c58f3a;
+            }
+            50% {
+                box-shadow: 0 0 20px 8px #f5b342, 0 6px 0 #c58f3a;
+            }
+        }
+
+        .cell.dim {
+            opacity: 0.35;
+            filter: grayscale(0.4);
+        }
+
+        .cell.result-highlight {
+            background: #b5d6b5 !important;
+            border: 4px solid #6f946f;
+            box-shadow: 0 0 0 4px #b5d6b5, 0 6px 0 #4f6f4f;
+            color: #1d3a1d;
+        }
+
+        .cell.result-highlight-glow {
+            animation: resultGlow 0.9s ease-in-out 2;
+            background: #b5d6b5 !important;
+            border-color: #6f946f;
+        }
+
+        @keyframes resultGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 0 4px #b5d6b5, 0 6px 0 #4f6f4f;
+            }
+            50% {
+                box-shadow: 0 0 30px 12px #8fb88f, 0 6px 0 #4f6f4f;
+            }
+        }
+
+        /* ===== 步骤说明气泡 ===== */
+        .step-bubble {
+            background: #fff3e8;
+            border-radius: 30px;
+            padding: 14px 24px;
+            margin: 6px 0 12px;
+            border: 3px solid #eac9b0;
+            font-size: 22px;
+            color: #4d2e1a;
+            text-align: center;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .step-bubble .highlight-text {
+            background: #fce8a0;
+            padding: 0 12px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: #8b5a00;
+        }
+
+        .step-bubble .carry-text {
+            background: #ffe0cc;
+            padding: 0 12px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: #c0392b;
+        }
+
+        .step-bubble .result-text {
+            background: #b5d6b5;
+            padding: 0 12px;
+            border-radius: 30px;
+            font-weight: bold;
+            color: #1d4a1d;
+        }
+
+        /* ===== 控制区 ===== */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px 16px;
+            margin-top: 12px;
+        }
+
+        .controls .step-indicator {
+            font-size: 20px;
+            font-weight: bold;
+            color: #7a5a40;
+            background: #f5ede6;
+            padding: 6px 18px;
+            border-radius: 40px;
+            border: 2px solid #dcc4b0;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .controls .btn {
+            padding: 8px 20px;
+            font-size: 20px;
+        }
+
+        .controls .btn-small {
+            padding: 6px 16px;
+            font-size: 18px;
+        }
+
+        .btn-auto {
+            background: #b5cce0;
+            border-color: #8aafc9;
+            box-shadow: 0 4px 0 #6d8fa8;
+            color: #1d3a4a;
+        }
+
+        .btn-auto:hover {
+            background: #c9dcee;
+        }
+
+        .btn-auto.active {
+            background: #e8b5b5;
+            border-color: #c98a8a;
+            box-shadow: 0 4px 0 #a86f6f;
+            color: #5a2d2d;
+        }
+
+        /* ===== 底部 ===== */
+        .footer-note {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 16px;
+            color: #b09078;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px 14px 28px;
+                border-radius: 40px;
+            }
+            .header h1 {
+                font-size: 22px;
+            }
+            .vertical-grid {
+                grid-template-columns: 54px 54px 54px 54px;
+                gap: 2px;
+            }
+            .cell {
+                height: 50px;
+                font-size: 26px;
+            }
+            .cell.carry {
+                height: 40px;
+                font-size: 22px;
+            }
+            .input-group input {
+                width: 52px;
+                height: 46px;
+                font-size: 24px;
+            }
+            .step-bubble {
+                font-size: 18px;
+                padding: 12px 16px;
+                min-height: 56px;
+            }
+            .btn {
+                font-size: 16px;
+                padding: 6px 14px;
+            }
+            .controls .btn {
+                font-size: 16px;
+                padding: 6px 14px;
+            }
+            .calc-display {
+                padding: 18px 10px 12px;
+                min-height: 240px;
+            }
+            .cell.operator {
+                font-size: 26px;
+                padding-right: 6px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .vertical-grid {
+                grid-template-columns: 42px 42px 42px 42px;
+                gap: 1px;
+            }
+            .cell {
+                height: 40px;
+                font-size: 20px;
+                border-radius: 10px;
+            }
+            .cell.carry {
+                height: 34px;
+                font-size: 18px;
+            }
+            .step-bubble {
+                font-size: 15px;
+                padding: 8px 12px;
+                min-height: 44px;
+            }
+            .input-group input {
+                width: 42px;
+                height: 38px;
+                font-size: 20px;
+            }
+            .header h1 {
+                font-size: 18px;
+            }
+            .btn {
+                font-size: 14px;
+                padding: 4px 10px;
+            }
+        }
+
+        /* ===== 工具类 ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-8 {
+            margin-top: 8px;
+        }
+
+        /* ===== 小标记：位名 ===== */
+        .place-label {
+            font-size: 14px;
+            color: #b09078;
+            font-weight: 600;
+            text-align: center;
+            padding-bottom: 2px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 错误提示 ===== */
+        .error-msg {
+            color: #c0392b;
+            font-size: 16px;
+            font-weight: bold;
+            background: #ffe0dc;
+            padding: 4px 16px;
+            border-radius: 40px;
+            border: 2px solid #e88a7a;
+            display: inline-block;
+        }
+
+        /* 乘号样式 */
+        .times-sign {
+            font-size: 34px;
+            font-weight: bold;
+            color: #7a5a40;
+        }
+
+        /* 加号样式 */
+        .plus-sign {
+            font-size: 30px;
+            font-weight: bold;
+            color: #6f946f;
+        }
+
+        .arrow-hint {
+            font-size: 22px;
+            color: #c0392b;
+            margin: 0 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        <!-- 标题 -->
+        <div class="header">
+            <span class="emoji-big">🧮</span>
+            <h1>两位数乘法 · 进位小教室</h1>
+            <span class="emoji-big">✨</span>
+        </div>
+
+        <!-- 输入区 -->
+        <div class="input-area">
+            <div class="input-group">
+                <label>🔢</label>
+                <input type="number" id="num1" min="11" max="99" value="23" />
+            </div>
+            <span style="font-size:28px; font-weight:bold; color:#7a5a40;">×</span>
+            <div class="input-group">
+                <label>🔢</label>
+                <input type="number" id="num2" min="11" max="99" value="45" />
+            </div>
+            <button class="btn btn-green" id="btnGo">🚀 开始</button>
+            <button class="btn" id="btnRandom">🎲 随机</button>
+        </div>
+
+        <!-- 竖式显示 -->
+        <div class="calc-display" id="calcDisplay">
+            <div class="vertical-grid" id="gridContainer">
+                <!-- 由 JavaScript 动态渲染 -->
+            </div>
+        </div>
+
+        <!-- 步骤说明 -->
+        <div class="step-bubble" id="stepBubble">
+            👋 点击 <strong>"开始"</strong> 或 <strong>"随机"</strong> 出题吧！
+        </div>
+
+        <!-- 控制区 -->
+        <div class="controls">
+            <button class="btn" id="btnPrev" disabled>◀ 上一步</button>
+            <span class="step-indicator" id="stepIndicator">0 / 0</span>
+            <button class="btn" id="btnNext" disabled>下一步 ▶</button>
+            <button class="btn btn-auto" id="btnAuto" disabled>▶ 自动播放</button>
+            <button class="btn" id="btnReset" disabled>🔄 重置</button>
+        </div>
+
+        <div class="footer-note">
+            🌟 每一步都高亮显示，进位用 <span style="color:#c0392b;font-weight:bold;">红色</span> 标注
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  JavaScript 核心逻辑
+        // ============================================================
+
+        (function() {
+            'use strict';
+
+            // ----- DOM refs -----
+            const grid = document.getElementById('gridContainer');
+            const bubble = document.getElementById('stepBubble');
+            const stepInd = document.getElementById('stepIndicator');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            const btnAuto = document.getElementById('btnAuto');
+            const btnReset = document.getElementById('btnReset');
+            const btnGo = document.getElementById('btnGo');
+            const btnRandom = document.getElementById('btnRandom');
+            const input1 = document.getElementById('num1');
+            const input2 = document.getElementById('num2');
+
+            // ----- 状态 -----
+            let currentStep = 0;
+            let totalSteps = 0;
+            let stepData = [];
+            let isAutoPlaying = false;
+            let autoTimer = null;
+
+            // ----- 工具函数 -----
+            function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }
+
+            // ----- 生成竖式数据 -----
+            function buildStepData(a, b) {
+                // a, b 都是两位数 10~99
+                const a1 = Math.floor(a / 10);
+                const a2 = a % 10;
+                const b1 = Math.floor(b / 10);
+                const b2 = b % 10;
+
+                // 计算各部分
+                const p1 = a2 * b2; // 个位乘个位
+                const carry1 = Math.floor(p1 / 10);
+                const digit1 = p1 % 10;
+
+                const p2 = a1 * b2 + carry1;
+                const carry2 = Math.floor(p2 / 10);
+                const digit2 = p2 % 10;
+
+                // 第一行积: 百位 carry2, 十位 digit2, 个位 digit1
+                const row1_h = carry2; // 可能为0
+                const row1_t = digit2;
+                const row1_o = digit1;
+
+                // 第二行积 (错位): 个位乘十位
+                const p3 = a2 * b1;
+                const carry3 = Math.floor(p3 / 10);
+                const digit3 = p3 % 10; // 这是第二行积的十位 (错位)
+
+                const p4 = a1 * b1 + carry3;
+                const carry4 = Math.floor(p4 / 10);
+                const digit4 = p4 % 10; // 这是第二行积的百位 (错位)
+                // 注意: 第二行积的千位可能是 carry4 再进位，但两位数乘两位数最多4位，这里carry4可能为0或1
+
+                // 第二行积: 千位(可能), 百位 digit4, 十位 digit3, 个位空
+                // 但为了显示，我们只显示百位和十位 (错位)
+                const row2_h = digit4;
+                const row2_t = digit3;
+                // row2 的千位: 如果有进位 carry4 且大于0，则显示在千位
+                const row2_th = carry4; // 可能为0或1
+
+                // 最终结果: 第一行积 + 第二行积 (错位)
+                // 将第一行积视为: 百位 row1_h, 十位 row1_t, 个位 row1_o
+                // 第二行积视为: 千位 row2_th, 百位 row2_h, 十位 row2_t, 个位 0
+                // 相加
+                let sum_o = row1_o;
+                let sum_t = row1_t + row2_t;
+                let sum_h = row1_h + row2_h;
+                let sum_th = row2_th;
+
+                let carry_sum = 0;
+                if (sum_o >= 10) { sum_o -= 10;
+                    carry_sum = 1; }
+                sum_t += carry_sum;
+                carry_sum = 0;
+                if (sum_t >= 10) { sum_t -= 10;
+                    carry_sum = 1; }
+                sum_h += carry_sum;
+                carry_sum = 0;
+                if (sum_h >= 10) { sum_h -= 10;
+                    carry_sum = 1; }
+                sum_th += carry_sum;
+
+                // 最终结果: 千位 sum_th, 百位 sum_h, 十位 sum_t, 个位 sum_o
+                const result = [sum_th, sum_h, sum_t, sum_o];
+
+                // 构建步骤数据
+                const steps = [];
+
+                // ---- 步骤0: 显示题目 ----
+                steps.push({
+                    desc: `📝 计算 <strong>${a} × ${b}</strong>，我们一起分步完成！`,
+                    highlights: [],
+                    carries: [], // 每个元素 { pos: 0-3 (千-个), value: 数字 }
+                    row1: ['', '', '', ''],
+                    row2: ['', '', '', ''],
+                    result: ['', '', '', ''],
+                    num1: [a1, a2],
+                    num2: [b1, b2],
+                    showRow1: false,
+                    showRow2: false,
+                    showResult: false,
+                    row1Visible: false,
+                    row2Visible: false,
+                    resultVisible: false,
+                    carryVisible: false,
+                });
+
+                // ---- 步骤1: 个位相乘 a2 × b2 ----
+                steps.push({
+                    desc: `① 个位相乘：<span class="highlight-text">${a2} × ${b2} = ${p1}</span>，个位写 <span class="highlight-text">${digit1}</span>，进位 <span class="carry-text">${carry1}</span> 到十位`,
+                    highlights: ['num1_o', 'num2_o', 'row1_o'],
+                    carries: carry1 > 0 ? [{ pos: 2, value: carry1 }] : [], // 十位
+                    row1: ['', '', carry1 > 0 ? carry1 : '', digit1],
+                    row2: ['', '', '', ''],
+                    result: ['', '', '', ''],
+                    num1: [a1, a2],
+                    num2: [b1, b2],
+                    showRow1: true,
+                    showRow2: false,
+                    showResult: false,
+                    row1Visible: true,
+                    row2Visible: false,
+                    resultVisible: false,
+                    carryVisible: true,
+                    highlightCells: ['num1_o', 'num2_o', 'row1_o'],
+                });
+
+                // ---- 步骤2: 十位相乘加进位 a1 × b2 + carry1 ----
+                const val2 = a1 * b2 + carry1;
+                const digit2_final = val2 % 10;
+                const carry2_final = Math.floor(val2 / 10);
+                steps.push({
+                    desc: `② 十位相乘：<span class="highlight-text">${a1} × ${b2} + ${carry1}</span> = <span class="highlight-text">${val2}</span>，十位写 <span class="highlight-text">${digit2_final}</span>，进位 <span class="carry-text">${carry2_final}</span> 到百位`,
+                    highlights: ['num1_t', 'num2_o', 'row1_t'],
+                    carries: carry2_final > 0 ? [{ pos: 1, value: carry2_final }] : [],
+                    row1: ['', carry2_final > 0 ? carry2_final : '', digit2_final, digit1],
+                    row2: ['', '', '', ''],
+                    result: ['', '', '', ''],
+                    num1: [a1, a2],
+                    num2: [b1, b2],
+                    showRow1: true,
+                    showRow2: false,
+                    showResult: false,
+                    row1Visible: true,
+                    row2Visible: false,
+                    resultVisible: false,
+                    carryVisible: true,
+                    highlightCells: ['num1_t', 'num2_o', 'row1_t'],
+                });
+
+                // ---- 步骤3: 显示第一行完整积 ----
+                const row1_full = [carry2_final > 0 ? carry2_final : '', digit2_final, digit1];
+                steps.push({
+                    desc: `③ 第一行乘积：<span class="result-text">${carry2_final > 0 ? carry2_final : ''}${digit2_final}${digit1}</span> （也就是 ${a} × ${b2}）`,
+                    highlights: ['row1_h', 'row1_t', 'row1_o'],
+                    carries: [],
+                    row1: ['', carry2_final > 0 ? carry2_final : '', digit2_final, digit1],
+                    row2: ['', '', '', ''],
+                    result: ['', '', '', ''],
+                    num1: [a1, a2],
+                    num2: [b1, b2],
+                    showRow1: true,
+                    showRow2: false,
+                    showResult: false,
+                    row1Visible: true,
+                    row2Visible: false,
+                    resultVisible: false,
+                    carryVisible: false,
+                    highlightCells: ['row1_h', 'row1_t', 'row1_o'],
+                });
+
+                // ---- 步骤4: 个位乘十位 (第二行积的十位) ----
+                const val3 = a2 * b1;
+                const digit3_final = val3 % 10;
+                const carry3_final = Math.floor(val3 / 10);
+                steps.push({
+                    desc: `④ 个位乘十位：<span class="highlight-text">${a2} × ${b1} = ${val3}</span>，十位写 <span class="highlight-text">${digit3_final}</span>，进位 <span class="carry-text">${carry3_final}</span> 到百位（注意错位）`,
+                    highlights: ['num1_o', 'num2_t', 'row2_t'],
+                    carries: carry3_final > 0 ? [{ pos: 1, value: carry3_final }] : [],
+                    row1: ['', carry2_final > 0 ? carry2_final : '', digit2_final, digit1],
+                    row2: ['', carry3_final > 0 ? carry3_final : '', digit3_final, ''],
+                    result: ['', '', '', ''],
+                    num1: [a1, a2],
+                    num2: [b1, b2],
+                    showRow1: true,
+                    showRow2: true,
+                    showResult: false,
+                    row1Visible: true,
+                    row2Visible: true,
+                    resultVisible: false,
+                    carryVisible: true,
+                    highlightCells: ['num1_o', 'num2_t', 'row2_t'],
+                });
+
+                // ---- 步骤5: 十位乘十位加进位 (第二行积的百位) ----
+                const val4 = a1 * b1 + carry3_final;
+                const digit4_final = val4 % 10;
+                const carry4_final = Math.floor(val4 / 10);
+                // 第二行积的千位
+                const row2_th_final = carry4_final > 0 ? carry4_final : '';
+                steps.push({
+                    desc: `⑤ 十位乘十位：<span class="highlight-text">${a1} × ${b1} + ${carry3_final}</span> = <span class="highlight-text">${val4}</span>，百位写 <span class="highlight-text">${digit4_final}</span>${carry4_final > 0 ? `，进位 <span class="carry-text">${carry4_final}</span> 到千位` : ''}`,
+                    highlights: ['num1_t', 'num2_t', 'row2_h'],
+                    carries: carry4_final > 0 ? [{ pos: 0, value: carry4_final }] : [],
+                    row1: ['', carry2_final > 0 ? carry2_final : '', digit2_final, digit1],
+                    row2: [row2_th_final, digit4_final, digit3_final, ''],
+                    result: ['', '', '', ''],
+                    num1: [a1, a2],
+                    num2: [b1, b2],
+                    showRow1: true,
+                    showRow2: true,
+                    showResult: false,
+                    row1Visible: true,
+                    row2Visible: true,
+                    resultVisible: false,
+                    carryVisible: carry4_final > 0,
+                    highlightCells: ['num1_t', 'num2_t', 'row2_h'],
+                });
+
+                // ---- 步骤6: 显示第二行完整积 (错位) ----
+                const row2_display = row2_th_final ? `${row2_th_final}${digit4_final}${digit3_final}` :
+                    `${digit4_final}${digit3_final}`;
+                steps.push({
+                    desc: `⑥ 第二行乘积：<span class="result-text">${row2_display}</span> （也就是 ${a} × ${b1}，注意错位）`,
+                    highlights: ['row2_h', 'row2_t'],
+                    carries: [],
+                    row1: ['', carry2_final > 0 ? carry2_final : '', digit2_final, digit1],
+                    row2: [row2_th_final, digit4_final, digit3_final, ''],
+                    result: ['', '', '', ''],
+                    num1: [a1, a2],
+                    num2: [b1, b2],
+                    showRow1: true,
+                    showRow2: true,
+                    showResult: false,
+                    row1Visible: true,
+                    row2Visible: true,
+                    resultVisible: false,
+                    carryVisible: false,
+                    highlightCells: ['row2_h', 'row2_t'],
+                });
+
+                // ---- 步骤7: 相加得最终结果 ----
+                const resultStr = result.join('');
+                const resultDisplay = resultStr.replace(/^0+/, '') || '0';
+                steps.push({
+                    desc: `⑦ 两行相加：<span class="result-text">${resultDisplay}</span> 🎉 完成！`,
+                    highlights: ['res_th', 'res_h', 'res_t', 'res_o'],
+                    carries: [],
+                    row1: ['', carry2_final > 0 ? carry2_final : '', digit2_final, digit1],
+                    row2: [row2_th_final, digit4_final, digit3_final, ''],
+                    result: result,
+                    num1: [a1, a2],
+                    num2: [b1, b2],
+                    showRow1: true,
+                    showRow2: true,
+                    showResult: true,
+                    row1Visible: true,
+                    row2Visible: true,
+                    resultVisible: true,
+                    carryVisible: false,
+                    highlightCells: ['res_th', 'res_h', 'res_t', 'res_o'],
+                });
+
+                return steps;
+            }
+
+            // ----- 渲染竖式 -----
+            function renderGrid(stepIdx) {
+                const data = stepData[stepIdx];
+                if (!data) return;
+
+                const { num1, num2, row1, row2, result, carries, showRow1, showRow2, showResult,
+                    row1Visible, row2Visible, resultVisible, carryVisible, highlightCells } = data;
+
+                // 构建网格HTML
+                // 行: 进位行, 被乘数, 乘数, 横线, 第一行积, 第二行积, 横线, 最终结果
+                // 列: 千(0), 百(1), 十(2), 个(3)
+
+                const placeLabels = ['千', '百', '十', '个'];
+
+                // 辅助: 生成单元格
+                function cell(content, cls = '', id = '') {
+                    const idAttr = id ? ` id="${id}"` : '';
+                    const clsAttr = cls ? ` class="cell ${cls}"` : ' class="cell"';
+                    return `<div${idAttr}${clsAttr}>${content}</div>`;
+                }
+
+                function emptyCell() { return '<div class="cell empty"></div>'; }
+
+                // ----- 构建每一行 -----
+                let html = '';
+
+                // 位标签行 (小字)
+                html += `<div style="grid-column:1/-1; display:grid; grid-template-columns:70px 70px 70px 70px; gap:2px; margin-bottom:2px;">`;
+                for (let i = 0; i < 4; i++) {
+                    html += `<div class="place-label">${placeLabels[i]}</div>`;
+                }
+                html += `</div>`;
+
+                // ---- 进位行 ----
+                const carryCells = ['', '', '', ''];
+                if (carryVisible && carries.length > 0) {
+                    carries.forEach(c => {
+                        if (c.pos >= 0 && c.pos < 4) {
+                            carryCells[c.pos] = c.value;
+                        }
+                    });
+                }
+                html += `<div style="grid-column:1/-1; display:grid; grid-template-columns:70px 70px 70px 70px; gap:2px; margin-bottom:4px;">`;
+                for (let i = 0; i < 4; i++) {
+                    const val = carryCells[i];
+                    const cls = val ? 'cell carry show-carry' : 'cell empty';
+                    const id = `carry_${i}`;
+                    html += `<div id="${id}" class="${cls}">${val || ''}</div>`;
+                }
+                html += `</div>`;
+
+                // ---- 被乘数行 ----
+                html += `<div style="grid-column:1/-1; display:grid; grid-template-columns:70px 70px 70px 70px; gap:2px;">`;
+                for (let i = 0; i < 4; i++) {
+                    let val = '';
+                    let cls = 'cell';
+                    let id = '';
+                    if (i === 2) { val = num1[0];
+                        cls += ' num1_t';
+                        id = 'num1_t'; } else if (i === 3) { val = num1[1];
+                        cls += ' num1_o';
+                        id = 'num1_o'; } else { cls += ' empty'; }
+                    if (highlightCells && highlightCells.includes(id)) {
+                        cls += ' highlight';
+                    }
+                    html += `<div id="${id}" class="${cls}">${val}</div>`;
+                }
+                html += `</div>`;
+
+                // ---- 乘数行 (乘号 + 乘数) ----
+                html += `<div style="grid-column:1/-1; display:grid; grid-template-columns:70px 70px 70px 70px; gap:2px;">`;
+                for (let i = 0; i < 4; i++) {
+                    let val = '';
+                    let cls = 'cell';
+                    let id = '';
+                    if (i === 1) { val = '×';
+                        cls += ' operator'; } else if (i === 2) { val = num2[0];
+                        cls += ' num2_t';
+                        id = 'num2_t'; } else if (i === 3) { val = num2[1];
+                        cls += ' num2_o';
+                        id = 'num2_o'; } else { cls += ' empty'; }
+                    if (highlightCells && highlightCells.includes(id)) {
+                        cls += ' highlight';
+                    }
+                    html += `<div id="${id}" class="${cls}">${val}</div>`;
+                }
+                html += `</div>`;
+
+                // ---- 横线 ----
+                html += `<div style="grid-column:1/-1; display:grid; grid-template-columns:70px 70px 70px 70px; gap:2px;">`;
+                html += `<div class="cell line" style="grid-column:1/-1;"></div>`;
+                html += `</div>`;
+
+                // ---- 第一行积 ----
+                html += `<div style="grid-column:1/-1; display:grid; grid-template-columns:70px 70px 70px 70px; gap:2px;">`;
+                for (let i = 0; i < 4; i++) {
+                    let val = '';
+                    let cls = 'cell';
+                    let id = '';
+                    if (i === 1) { val = row1[1] || '';
+                        cls += ' row1_h';
+                        id = 'row1_h'; } else if (i === 2) { val = row1[2] || '';
+                        cls += ' row1_t';
+                        id = 'row1_t'; } else if (i === 3) { val = row1[3] || '';
+                        cls += ' row1_o';
+                        id = 'row1_o'; } else { cls += ' empty'; }
+                    if (!row1Visible) { cls += ' dim'; }
+                    if (highlightCells && highlightCells.includes(id)) {
+                        cls += ' highlight';
+                    }
+                    html += `<div id="${id}" class="${cls}">${val}</div>`;
+                }
+                html += `</div>`;
+
+                // ---- 第二行积 (错位) ----
+                html += `<div style="grid-column:1/-1; display:grid; grid-template-columns:70px 70px 70px 70px; gap:2px;">`;
+                for (let i = 0; i < 4; i++) {
+                    let val = '';
+                    let cls = 'cell';
+                    let id = '';
+                    if (i === 0) { val = row2[0] || '';
+                        cls += ' row2_th';
+                        id = 'row2_th'; } else if (i === 1) { val = row2[1] || '';
+                        cls += ' row2_h';
+                        id = 'row2_h'; } else if (i === 2) { val = row2[2] || '';
+                        cls += ' row2_t';
+                        id = 'row2_t'; } else { cls += ' empty'; }
+                    if (!row2Visible) { cls += ' dim'; }
+                    if (highlightCells && highlightCells.includes(id)) {
+                        cls += ' highlight';
+                    }
+                    html += `<div id="${id}" class="${cls}">${val}</div>`;
+                }
+                html += `</div>`;
+
+                // ---- 横线 ----
+                html += `<div style="grid-column:1/-1; display:grid; grid-template-columns:70px 70px 70px 70px; gap:2px;">`;
+                html += `<div class="cell line" style="grid-column:1/-1;"></div>`;
+                html += `</div>`;
+
+                // ---- 最终结果 ----
+                html += `<div style="grid-column:1/-1; display:grid; grid-template-columns:70px 70px 70px 70px; gap:2px;">`;
+                for (let i = 0; i < 4; i++) {
+                    let val = '';
+                    let cls = 'cell';
+                    let id = '';
+                    if (i === 0) { val = result[0] !== '' ? result[0] : '';
+                        cls += ' res_th';
+                        id = 'res_th'; } else if (i === 1) { val = result[1] !== '' ? result[1] : '';
+                        cls += ' res_h';
+                        id = 'res_h'; } else if (i === 2) { val = result[2] !== '' ? result[2] : '';
+                        cls += ' res_t';
+                        id = 'res_t'; } else if (i === 3) { val = result[3] !== '' ? result[3] : '';
+                        cls += ' res_o';
+                        id = 'res_o'; }
+                    if (!resultVisible) { cls += ' dim'; }
+                    if (highlightCells && highlightCells.includes(id)) {
+                        cls += ' result-highlight';
+                    }
+                    // 对于最终结果，如果值为0且是千位，不显示
+                    if (i === 0 && val === 0 && resultVisible) {
+                        // 如果千位是0，显示为空，但保留格子
+                        val = '';
+                    }
+                    html += `<div id="${id}" class="${cls}">${val}</div>`;
+                }
+                html += `</div>`;
+
+                grid.innerHTML = html;
+
+                // 更新步骤指示
+                stepInd.textContent = `${stepIdx + 1} / ${totalSteps}`;
+
+                // 更新按钮状态
+                btnPrev.disabled = stepIdx <= 0;
+                btnNext.disabled = stepIdx >= totalSteps - 1;
+                btnReset.disabled = false;
+
+                // 更新气泡
+                bubble.innerHTML = data.desc || '';
+
+                // 滚动到顶部（移动端友好）
+                document.getElementById('calcDisplay').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            // ----- 加载步骤 -----
+            function loadSteps(a, b) {
+                // 验证
+                a = clamp(a, 10, 99);
+                b = clamp(b, 10, 99);
+                input1.value = a;
+                input2.value = b;
+
+                stepData = buildStepData(a, b);
+                totalSteps = stepData.length;
+                currentStep = 0;
+
+                // 启用控件
+                btnNext.disabled = false;
+                btnPrev.disabled = true;
+                btnReset.disabled = false;
+                btnAuto.disabled = false;
+
+                // 停止自动播放
+                stopAutoPlay();
+
+                renderGrid(currentStep);
+            }
+
+            // ----- 自动播放 -----
+            function startAutoPlay() {
+                if (isAutoPlaying) return;
+                if (currentStep >= totalSteps - 1) {
+                    // 如果已经在最后，重置到开始
+                    currentStep = 0;
+                    renderGrid(currentStep);
+                }
+                isAutoPlaying = true;
+                btnAuto.textContent = '⏸ 暂停';
+                btnAuto.classList.add('active');
+                btnAuto.disabled = false;
+                clearInterval(autoTimer);
+                autoTimer = setInterval(() => {
+                    if (currentStep < totalSteps - 1) {
+                        currentStep++;
+                        renderGrid(currentStep);
+                    } else {
+                        stopAutoPlay();
+                    }
+                }, 1800);
+            }
+
+            function stopAutoPlay() {
+                isAutoPlaying = false;
+                clearInterval(autoTimer);
+                autoTimer = null;
+                btnAuto.textContent = '▶ 自动播放';
+                btnAuto.classList.remove('active');
+                btnAuto.disabled = false;
+            }
+
+            function toggleAutoPlay() {
+                if (isAutoPlaying) {
+                    stopAutoPlay();
+                } else {
+                    startAutoPlay();
+                }
+            }
+
+            // ----- 重置 -----
+            function resetToStart() {
+                stopAutoPlay();
+                if (stepData.length > 0) {
+                    currentStep = 0;
+                    renderGrid(currentStep);
+                }
+            }
+
+            // ----- 随机数 -----
+            function randomInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            function randomPair() {
+                let a, b;
+                do {
+                    a = randomInt(11, 99);
+                    b = randomInt(11, 99);
+                } while (a % 10 === 0 || b % 10 === 0 || a === b);
+                return [a, b];
+            }
+
+            // ----- 事件绑定 -----
+            btnGo.addEventListener('click', function() {
+                let a = parseInt(input1.value);
+                let b = parseInt(input2.value);
+                if (isNaN(a) || isNaN(b) || a < 10 || a > 99 || b < 10 || b > 99) {
+                    bubble.innerHTML = '⚠️ 请输入 10~99 之间的两位数！';
+                    return;
+                }
+                loadSteps(a, b);
+            });
+
+            btnRandom.addEventListener('click', function() {
+                const [a, b] = randomPair();
+                loadSteps(a, b);
+            });
+
+            btnNext.addEventListener('click', function() {
+                if (currentStep < totalSteps - 1) {
+                    currentStep++;
+                    renderGrid(currentStep);
+                    if (isAutoPlaying) stopAutoPlay();
+                }
+            });
+
+            btnPrev.addEventListener('click', function() {
+                if (currentStep > 0) {
+                    currentStep--;
+                    renderGrid(currentStep);
+                    if (isAutoPlaying) stopAutoPlay();
+                }
+            });
+
+            btnReset.addEventListener('click', resetToStart);
+
+            btnAuto.addEventListener('click', toggleAutoPlay);
+
+            // 键盘快捷键
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight' && !btnNext.disabled) {
+                    btnNext.click();
+                    e.preventDefault();
+                } else if (e.key === 'ArrowLeft' && !btnPrev.disabled) {
+                    btnPrev.click();
+                    e.preventDefault();
+                } else if (e.key === ' ' || e.key === 'Space') {
+                    if (!btnAuto.disabled) {
+                        btnAuto.click();
+                        e.preventDefault();
+                    }
+                } else if (e.key === 'Enter') {
+                    if (document.activeElement === input1 || document.activeElement === input2) {
+                        btnGo.click();
+                        e.preventDefault();
+                    }
+                }
+            });
+
+            // 输入框回车触发
+            input1.addEventListener('keydown', function(e) { if (e.key === 'Enter') btnGo.click(); });
+            input2.addEventListener('keydown', function(e) { if (e.key === 'Enter') btnGo.click(); });
+
+            // ----- 初始化 -----
+            // 默认加载 23 × 45
+            loadSteps(23, 45);
+
+        })();
+    </script>
+
+</body>
+</html>
